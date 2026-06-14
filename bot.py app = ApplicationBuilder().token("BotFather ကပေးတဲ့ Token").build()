@@ -1,0 +1,23 @@
+from telegram import Update
+from telegram.ext import ApplicationBuilder, ChatMemberHandler, ContextTypes
+
+async def track_members(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    try:
+        old = update.chat_member.old_chat_member.status
+        new = update.chat_member.new_chat_member.status
+
+        user = update.chat_member.new_chat_member.user
+        chat = update.chat_member.chat
+
+        if old in ["member", "restricted"] and new == "left":
+            await context.bot.ban_chat_member(chat.id, user.id)
+            print(f"Banned {user.id}")
+
+    except Exception as e:
+        print(e)
+
+app = ApplicationBuilder().token("YOUR_BOT_TOKEN").build()
+
+app.add_handler(ChatMemberHandler(track_members, ChatMemberHandler.CHAT_MEMBER))
+
+app.run_polling()
